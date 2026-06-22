@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cells</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(ellipse at 50% 45%,
+        #fbfbfb 0%,
+        #f4f4f4 40%,
+        #ededed 70%,
+        #e4e4e4 100%);
+    font-family: system-ui, sans-serif;
+  }
+  /* very faint corner shade */
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 12% 10%, rgba(170,170,170,0.12), rgba(170,170,170,0) 45%),
+      radial-gradient(ellipse at 10% 95%, rgba(170,170,170,0.10), rgba(170,170,170,0) 42%);
+  }
+
+  .stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    perspective: 1200px;
+  }
+
+  /* soft bokeh blobs */
+  .bokeh {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%,
+        rgba(255,255,255,0.65) 0%,
+        rgba(200,200,200,0.20) 45%,
+        rgba(160,160,160,0) 75%);
+    filter: blur(10px);
+  }
+  .bokeh.b2 { filter: blur(18px); opacity: 0.7; }
+  .bokeh.b3 { filter: blur(30px); opacity: 0.5; }
+
+  /* glass cell, translucent see-through bubble */
+  .cell {
+    position: absolute;
+    border-radius: 50%;
+    transform-style: preserve-3d;
+    background:
+      radial-gradient(circle at 34% 28%,
+        rgba(255,255,255,0.98) 0%,
+        rgba(250,250,250,0.85) 30%,
+        rgba(235,235,235,0.7) 58%,
+        rgba(210,210,210,0.7) 100%);
+    box-shadow:
+      inset -10px -14px 30px rgba(150,150,150,0.45),
+      inset 12px 14px 30px rgba(255,255,255,0.9),
+      0 18px 34px rgba(140,140,140,0.30),
+      0 6px 14px rgba(140,140,140,0.20);
+    border: 1px solid rgba(255,255,255,0.7);
+  }
+  /* thin bright highlight arc, top-left */
+  .cell::before {
+    content: "";
+    position: absolute;
+    width: 30%;
+    height: 14%;
+    left: 20%;
+    top: 16%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%,
+        rgba(255,255,255,0.85) 0%,
+        rgba(255,255,255,0.3) 50%,
+        rgba(255,255,255,0) 80%);
+    filter: blur(2px);
+    transform: rotate(-25deg) translateZ(6px);
+  }
+  /* faint lower rim catch */
+  .cell::after {
+    content: "";
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    border-bottom: 1px solid rgba(255,255,255,0.35);
+    border-right: 1px solid rgba(255,255,255,0.18);
+    filter: blur(1px);
+  }
+
+  /* ring cells */
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 5px solid rgba(170,170,170,0.30);
+    box-shadow:
+      0 0 24px rgba(150,150,150,0.18),
+      inset 0 0 22px rgba(255,255,255,0.45);
+  }
+  .ring::after {
+    content: "";
+    position: absolute;
+    inset: 24%;
+    border-radius: 50%;
+    border: 4px solid rgba(170,170,170,0.30);
+  }
+  .blur  { filter: blur(3px); }
+  .blur-2{ filter: blur(7px); opacity: 0.85; }
+
+  /* hero */
+  .hero {
+    width: 320px;
+    height: 320px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background:
+      radial-gradient(circle at 35% 29%,
+        rgba(255,255,255,0.98) 0%,
+        rgba(250,250,250,0.88) 32%,
+        rgba(236,236,236,0.74) 60%,
+        rgba(208,208,208,0.74) 100%);
+    box-shadow:
+      inset -18px -24px 52px rgba(150,150,150,0.45),
+      inset 22px 26px 52px rgba(255,255,255,0.9),
+      0 30px 56px rgba(140,140,140,0.32),
+      0 10px 22px rgba(140,140,140,0.20);
+  }
+  .hero::before { width: 26%; height: 12%; left: 22%; top: 17%; }
+
+  .nucleus {
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 36% 30%,
+        rgba(255,255,255,0.98) 0%,
+        rgba(248,248,248,0.85) 38%,
+        rgba(228,228,228,0.7) 70%,
+        rgba(205,205,205,0.7) 100%);
+    box-shadow:
+      inset -5px -7px 16px rgba(150,150,150,0.45),
+      inset 5px 7px 14px rgba(255,255,255,0.9),
+      0 10px 20px rgba(140,140,140,0.28);
+    border: 1px solid rgba(255,255,255,0.7);
+    animation: pulse 5s ease-in-out infinite;
+  }
+  .org {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(180,180,180,0.2));
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: inset -2px -2px 6px rgba(110,110,110,0.35), inset 2px 2px 4px rgba(255,255,255,0.8);
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); }
+    50%     { transform: translate(-50%,-50%) scale(1.07); }
+  }
+  @keyframes float1 {
+    0%,100%{transform:translate(0,0) rotateX(8deg) rotateY(-10deg);}
+    50%    {transform:translate(25px,-30px) rotateX(-10deg) rotateY(12deg);}
+  }
+  @keyframes float2 {
+    0%,100%{transform:translate(0,0) rotateX(-9deg) rotateY(10deg);}
+    50%    {transform:translate(-30px,20px) rotateX(11deg) rotateY(-12deg);}
+  }
+  @keyframes float3 {
+    0%,100%{transform:translate(0,0) scale(1) rotateX(10deg) rotateY(8deg);}
+    50%    {transform:translate(20px,25px) scale(1.05) rotateX(-8deg) rotateY(-11deg);}
+  }
+  @keyframes drift {
+    0%,100%{transform:translate(-50%,-50%) translate(0,0) rotateX(7deg) rotateY(-9deg);}
+    50%    {transform:translate(-50%,-50%) translate(0,-15px) rotateX(-7deg) rotateY(9deg);}
+  }
+  @keyframes glow { 0%,100%{opacity:.5;} 50%{opacity:.9;} }
+
+  .hero { animation: drift 9s ease-in-out infinite; }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="cell hero">
+      <div class="nucleus" id="nucleus"></div>
+    </div>
+  </div>
+
+<script>
+  const stage = document.getElementById('stage');
+
+  const nucleus = document.getElementById('nucleus');
+  [{w:34,h:34,l:18,t:24},{w:26,h:26,l:50,t:46},{w:14,h:14,l:30,t:58}].forEach((o,i)=>{
+    const el=document.createElement('div');
+    el.className='org';
+    el.style.cssText=`width:${o.w}px;height:${o.h}px;left:${o.l}%;top:${o.t}%;animation:float${(i%3)+1} ${4+i}s ease-in-out infinite`;
+    nucleus.appendChild(el);
+  });
+
+  const bokeh=[
+    {s:200,x:20,y:25,c:1},{s:260,x:82,y:70,c:2},{s:160,x:65,y:18,c:1},
+    {s:320,x:90,y:30,c:3},{s:180,x:12,y:80,c:2},{s:140,x:50,y:90,c:1},
+  ];
+  bokeh.forEach((b,i)=>{
+    const el=document.createElement('div');
+    el.className='bokeh'+(b.c===2?' b2':b.c===3?' b3':'');
+    el.style.cssText=`width:${b.s}px;height:${b.s}px;left:calc(${b.x}% - ${b.s/2}px);top:calc(${b.y}% - ${b.s/2}px);animation:glow ${6+i}s ease-in-out infinite,float${(i%3)+1} ${12+i}s ease-in-out infinite`;
+    stage.appendChild(el);
+  });
+
+  const items=[
+    {t:'cell',s:70, x:18,y:30,b:0,d:8},
+    {t:'cell',s:55, x:80,y:18,b:0,d:7},
+    {t:'cell',s:90, x:85,y:78,b:1,d:10},
+    {t:'cell',s:40, x:12,y:75,b:0,d:6},
+    {t:'cell',s:120,x:8, y:55,b:2,d:11},
+    {t:'cell',s:130,x:92,y:45,b:2,d:12},
+    {t:'ring',s:60, x:63,y:22,b:0,d:9},
+    {t:'ring',s:75, x:70,y:80,b:0,d:8},
+    {t:'ring',s:45, x:88,y:62,b:0,d:7},
+    {t:'ring',s:110,x:25,y:88,b:1,d:10},
+    {t:'ring',s:50, x:40,y:12,b:0,d:6},
+    {t:'cell',s:160,x:78,y:92,b:0,d:13},
+  ];
+  items.forEach((it,i)=>{
+    const el=document.createElement('div');
+    el.className=it.t==='ring'?'ring':'cell';
+    if(it.b===1)el.classList.add('blur');
+    if(it.b===2)el.classList.add('blur-2');
+    el.style.width=it.s+'px';
+    el.style.height=it.s+'px';
+    el.style.left=`calc(${it.x}% - ${it.s/2}px)`;
+    el.style.top=`calc(${it.y}% - ${it.s/2}px)`;
+    el.style.animation=`float${(i%3)+1} ${it.d}s ease-in-out infinite`;
+    el.style.animationDelay=`-${(i*0.7).toFixed(1)}s`;
+    stage.appendChild(el);
+  });
+</script>
+</body>
+</html>
